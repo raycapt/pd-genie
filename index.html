@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PD Genie — BOSS & Performance Desk Knowledge Assistant</title>
+<!-- Netlify Identity -->
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
+
+  :root {
+    --navy: #0a1628;
+    --navy-mid: #0f2040;
+    --navy-light: #1a3057;
+    --teal: #00d4aa;
+    --teal-dim: #00a882;
+    --gold: #f0c040;
+    --slate: #8ba4c0;
+    --slate-light: #b8cfe0;
+    --white: #f0f6ff;
+    --card-bg: rgba(255,255,255,0.04);
+    --card-border: rgba(0,212,170,0.15);
+    --user-bubble: #1a3057;
+    --bot-bubble: rgba(0,212,170,0.08);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── HEADER ── */
+  header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 24px;
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--card-border);
+    flex-shrink: 0;
+  }
+
+  .genie-orb {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #00ffcc, #00a882 60%, #005a48);
+    box-shadow: 0 0 16px rgba(0,212,170,0.5), 0 0 32px rgba(0,212,170,0.2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+    animation: pulse-orb 3s ease-in-out infinite;
+  }
+
+  @keyframes pulse-orb {
+    0%, 100% { box-shadow: 0 0 16px rgba(0,212,170,0.5), 0 0 32px rgba(0,212,170,0.2); }
+    50%       { box-shadow: 0 0 24px rgba(0,212,170,0.8), 0 0 48px rgba(0,212,170,0.35); }
+  }
+
+  .header-text h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--white);
+  }
+
+  .header-text h1 span { color: var(--teal); }
+
+  .header-text p {
+    font-size: 0.72rem;
+    color: var(--slate);
+    font-weight: 400;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .header-badge {
+    margin-left: auto;
+    background: rgba(0,212,170,0.1);
+    border: 1px solid rgba(0,212,170,0.3);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.7rem;
+    color: var(--teal);
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* ── QUICK TOPIC PILLS ── */
+  .topic-bar {
+    display: flex;
+    gap: 8px;
+    padding: 10px 24px;
+    background: var(--navy-mid);
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    overflow-x: auto;
+    flex-shrink: 0;
+    scrollbar-width: none;
+  }
+  .topic-bar::-webkit-scrollbar { display: none; }
+
+  .topic-pill {
+    flex-shrink: 0;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(138,164,192,0.25);
+    background: transparent;
+    color: var(--slate-light);
+    font-size: 0.75rem;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .topic-pill:hover {
+    border-color: var(--teal);
+    color: var(--teal);
+    background: rgba(0,212,170,0.08);
+  }
+
+  /* ── CHAT AREA ── */
+  #chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(138,164,192,0.2) transparent;
+  }
+
+  /* ── WELCOME ── */
+  .welcome-card {
+    background: linear-gradient(135deg, rgba(0,212,170,0.07) 0%, rgba(10,22,40,0) 100%);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    padding: 24px 28px;
+    animation: fadeUp 0.5s ease;
+  }
+
+  .welcome-card h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--teal);
+    margin-bottom: 8px;
+  }
+
+  .welcome-card p {
+    font-size: 0.875rem;
+    color: var(--slate-light);
+    line-height: 1.6;
+  }
+
+  .scope-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+  }
+
+  .scope-tag {
+    background: rgba(0,212,170,0.08);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.7rem;
+    color: var(--teal);
+    letter-spacing: 0.04em;
+  }
+
+  /* ── MESSAGE BUBBLES ── */
+  .msg-row {
+    display: flex;
+    gap: 12px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .msg-row.user { flex-direction: row-reverse; }
+
+  .msg-avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    margin-top: 2px;
+  }
+
+  .msg-avatar.bot {
+    background: radial-gradient(circle at 35% 35%, #00ffcc, #00a882 60%, #005a48);
+    box-shadow: 0 0 10px rgba(0,212,170,0.4);
+  }
+
+  .msg-avatar.user {
+    background: var(--navy-light);
+    border: 1px solid rgba(138,164,192,0.3);
+    color: var(--slate-light);
+    font-size: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+
+  .msg-bubble {
+    max-width: 75%;
+    border-radius: 16px;
+    padding: 14px 18px;
+    line-height: 1.65;
+    font-size: 0.875rem;
+  }
+
+  .msg-bubble.bot {
+    background: var(--bot-bubble);
+    border: 1px solid var(--card-border);
+    border-top-left-radius: 4px;
+    color: var(--white);
+  }
+
+  .msg-bubble.user {
+    background: var(--user-bubble);
+    border: 1px solid rgba(138,164,192,0.2);
+    border-top-right-radius: 4px;
+    color: var(--white);
+  }
+
+  /* ── RESPONSE FORMATTING ── */
+  .msg-bubble.bot ul {
+    margin: 8px 0 8px 4px;
+    padding-left: 18px;
+  }
+
+  .msg-bubble.bot li {
+    margin-bottom: 5px;
+    color: var(--slate-light);
+  }
+
+  .msg-bubble.bot li strong {
+    color: var(--white);
+  }
+
+  .msg-bubble.bot p { margin-bottom: 8px; }
+  .msg-bubble.bot p:last-child { margin-bottom: 0; }
+
+  .msg-bubble.bot h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--teal);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 12px 0 6px;
+  }
+
+  .msg-bubble.bot h4:first-child { margin-top: 0; }
+
+  .doc-ref {
+    display: inline-block;
+    margin-top: 10px;
+    background: rgba(240,192,64,0.08);
+    border: 1px solid rgba(240,192,64,0.2);
+    border-radius: 6px;
+    padding: 3px 10px;
+    font-size: 0.68rem;
+    color: var(--gold);
+    letter-spacing: 0.04em;
+  }
+
+  .doc-ref::before { content: "📄 "; }
+
+  /* ── TYPING INDICATOR ── */
+  .typing-indicator {
+    display: flex; align-items: center; gap: 5px;
+    padding: 14px 18px;
+    background: var(--bot-bubble);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    border-top-left-radius: 4px;
+    width: fit-content;
+  }
+
+  .typing-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: bounce 1.2s ease-in-out infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes bounce {
+    0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+    40%            { transform: translateY(-6px); opacity: 1; }
+  }
+
+  /* ── INPUT BAR ── */
+  .input-area {
+    padding: 16px 24px;
+    background: var(--navy-mid);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    flex-shrink: 0;
+  }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(138,164,192,0.2);
+    border-radius: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.2s;
+  }
+
+  .input-row:focus-within {
+    border-color: rgba(0,212,170,0.4);
+    box-shadow: 0 0 0 3px rgba(0,212,170,0.06);
+  }
+
+  #user-input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    resize: none;
+    max-height: 120px;
+    min-height: 24px;
+    line-height: 1.5;
+  }
+
+  #user-input::placeholder { color: var(--slate); }
+
+  #send-btn {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: var(--teal);
+    color: var(--navy);
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  #send-btn:hover { background: #00ffcc; transform: scale(1.05); }
+  #send-btn:active { transform: scale(0.95); }
+  #send-btn:disabled { background: rgba(0,212,170,0.3); cursor: not-allowed; transform: none; }
+
+  .input-hint {
+    margin-top: 8px;
+    font-size: 0.68rem;
+    color: var(--slate);
+    text-align: center;
+    letter-spacing: 0.02em;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen" style="display:none;position:fixed;inset:0;background:#0a1628;z-index:2000;align-items:center;justify-content:center;flex-direction:column;">
+  <div style="text-align:center;max-width:400px;width:90%;padding:40px 36px;background:#0f2040;border:1px solid rgba(0,212,170,0.2);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,0.5);">
+    <div style="width:64px;height:64px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#00ffcc,#00a882 60%,#005a48);display:flex;align-items:center;justify-content:center;font-size:32px;margin:0 auto 20px;box-shadow:0 0 24px rgba(0,212,170,0.5);">🧞</div>
+    <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;margin-bottom:6px;">PD <span style="color:#00d4aa;">Genie</span></div>
+    <div style="font-size:11px;color:#8ba4c0;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:28px;">BOSS & Performance Desk · Knowledge Assistant</div>
+    <p style="font-size:13px;color:#b8cfe0;margin-bottom:28px;line-height:1.6;">This is a restricted internal tool.<br>Please log in to continue.</p>
+    <button id="login-btn" style="width:100%;padding:13px;border-radius:12px;border:none;background:#00d4aa;color:#0a1628;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;transition:background 0.2s;">
+      Log In →
+    </button>
+    <p style="font-size:11px;color:#8ba4c0;margin-top:20px;">Access restricted. Contact the administrator to request access.</p>
+  </div>
+</div>
+
+<!-- APP CONTENT -->
+<div id="app-content" style="display:none;flex-direction:column;height:100vh;">
+
+<!-- API KEY MODAL -->
+<div id="api-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:1000;align-items:center;justify-content:center;">
+  <div style="background:#0f2040;border:1px solid rgba(0,212,170,0.3);border-radius:18px;padding:32px 36px;max-width:420px;width:90%;box-shadow:0 20px 60px rgba(0,0,0,0.5);">
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:18px;">
+      <div style="width:42px;height:42px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#00ffcc,#00a882 60%,#005a48);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 14px rgba(0,212,170,0.5);">🧞</div>
+      <div>
+        <div style="font-family:Syne,sans-serif;font-size:16px;font-weight:800;color:#f0f6ff;">Enter your <span style="color:#00d4aa;">API Key</span></div>
+        <div style="font-size:11px;color:#8ba4c0;">Saved securely in your browser — one time only</div>
+      </div>
+    </div>
+    <p style="font-size:13px;color:#b8cfe0;margin:0 0 16px;line-height:1.6;">PD Genie uses the Anthropic API to answer questions. Paste your key below — it is stored only in your browser and sent only to Anthropic.</p>
+    <input id="api-key-input" type="password" placeholder="sk-ant-api03-..."
+      onkeydown="if(event.key==='Enter')saveApiKey()"
+      style="width:100%;padding:11px 14px;border-radius:10px;border:1px solid rgba(138,164,192,0.3);background:rgba(255,255,255,0.05);color:#f0f6ff;font-family:monospace;font-size:13px;outline:none;box-sizing:border-box;margin-bottom:8px;" />
+    <div id="api-key-error" style="display:none;color:#ff6b6b;font-size:12px;margin-bottom:10px;">⚠️ Key must start with <code style="background:rgba(255,255,255,0.08);padding:1px 5px;border-radius:4px;">sk-ant-</code> — please check and try again.</div>
+    <button onclick="saveApiKey()"
+      style="width:100%;padding:11px;border-radius:10px;border:none;background:#00d4aa;color:#0a1628;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background 0.2s;">
+      Save & Start Using PD Genie →
+    </button>
+    <p style="font-size:11px;color:#8ba4c0;margin:14px 0 0;text-align:center;">
+      Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:#00d4aa;text-decoration:none;">console.anthropic.com</a>
+    </p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="genie-orb">🧞</div>
+  <div class="header-text">
+    <h1>PD <span>Genie</span></h1>
+    <p>BOSS & Performance Desk · Knowledge Assistant</p>
+  </div>
+  <div style="margin-left:auto;display:flex;align-items:center;gap:10px;">
+    <div style="display:flex;align-items:center;gap:8px;background:rgba(255,255,255,0.04);border:1px solid rgba(138,164,192,0.2);border-radius:20px;padding:5px 12px 5px 6px;">
+      <div id="user-avatar" style="width:24px;height:24px;border-radius:50%;background:#00d4aa;color:#0a1628;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;">U</div>
+      <span id="user-name" style="font-size:12px;color:#b8cfe0;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">User</span>
+    </div>
+    <button id="logout-btn" title="Log out" style="background:rgba(255,100,100,0.1);border:1px solid rgba(255,100,100,0.2);border-radius:8px;color:#ff8080;font-size:11px;padding:5px 10px;cursor:pointer;font-family:inherit;">Log out</button>
+  </div>
+</header>
+
+<!-- TOPIC PILLS -->
+<div class="topic-bar">
+  <button class="topic-pill" onclick="sendQuick('How do I submit a VRF?')">VRF Submission</button>
+  <button class="topic-pill" onclick="sendQuick('What documents are required for onboarding a new vessel?')">Vessel Onboarding</button>
+  <button class="topic-pill" onclick="sendQuick('How is Time Loss % calculated?')">Time Loss %</button>
+  <button class="topic-pill" onclick="sendQuick('What are the routing rules for windmill cargo?')">Windmill Routing</button>
+  <button class="topic-pill" onclick="sendQuick('What are the weather limits for voyage planning?')">Weather Limits</button>
+  <button class="topic-pill" onclick="sendQuick('When should I escalate to PD-PIC?')">Escalation Rules</button>
+  <button class="topic-pill" onclick="sendQuick('How do I create a Manual EU ETS report in BOSS?')">EU ETS Report</button>
+  <button class="topic-pill" onclick="sendQuick('What are the SOP rules for alerts and compliance?')">Alerts & SOPs</button>
+  <button class="topic-pill" onclick="sendQuick('What is the BOSS low load guidance for aux blowers?')">Low Load / Aux Blowers</button>
+  <button class="topic-pill" onclick="sendQuick('What are the Veson/IMOS responsibilities for Ops?')">Veson / IMOS</button>
+</div>
+
+<!-- CHAT AREA -->
+<div id="chat-messages">
+  <div class="welcome-card">
+    <h2>👋 Hello! I'm PD Genie.</h2>
+    <p>Your quick-reference assistant for BOSS & Performance Desk operations. Ask me anything about SOPs, workflows, routing guidelines, time loss methodology, onboarding procedures, and more.</p>
+    <div class="scope-tags">
+      <span class="scope-tag">Voyage Planning</span>
+      <span class="scope-tag">Onboarding</span>
+      <span class="scope-tag">Routing</span>
+      <span class="scope-tag">Time Loss</span>
+      <span class="scope-tag">Alerts & SOPs</span>
+      <span class="scope-tag">EU ETS</span>
+      <span class="scope-tag">Emissions</span>
+      <span class="scope-tag">Hull & Below Waterline</span>
+      <span class="scope-tag">Veson / IMOS</span>
+    </div>
+  </div>
+</div>
+
+<!-- INPUT BAR -->
+<div class="input-area">
+  <div class="input-row">
+    <textarea id="user-input" rows="1" placeholder="Ask PD Genie anything about BOSS & Performance Desk…" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="send-btn" onclick="sendMessage()" title="Send">➤</button>
+  </div>
+  <div class="input-hint">For queries outside BOSS/PD scope, please reach out to the Performance Desk directly.</div>
+</div>
+
+</div><!-- end app-content -->
+
+<script>
+const KNOWLEDGE_BASE = `
+You are PD Genie, the internal knowledge assistant for Oldendorff Carriers' BOSS (Bluewater Optimum Speed Services) team and Performance Desk (PD). You help internal Ops and Chartering teams with how-to questions and SOP steps.
+
+RESPONSE RULES:
+- Be concise and bullet-pointed. People are busy.
+- Use short, clear headings where helpful (bold them).
+- Cite the source document as a small tag at the end: [Source: Document Name]
+- If a question is outside BOSS/PD scope, politely say: "This falls outside my scope. Please reach out to the Performance Desk at performancedesk@oldendorff.com"
+- Support follow-up questions naturally.
+- Never make up information. Only answer from the knowledge base below.
+
+=== KNOWLEDGE BASE ===
+
+--- VRF (VOYAGE REQUEST FORM) ---
+• Submit VRF via BOSS portal: https://bossv2.bwesglobal.com/vast/voyage_request_entry/
+• Recommended: ≥72 hrs before ETD | Minimum: 48 hrs before ETD
+• Late VRFs risk vessel sailing with no voyage plan.
+• VRF fields to fill carefully: voyage priority, cargo flags (windmill/project/deck/logs/heavy units), cancelling date, aux-blower options.
+• Do NOT put Laycan in "Additional Notes" — use the dedicated Laycan field.
+• Always provide TCP extracts + GW clause when enrolling vessel.
+• VRF Follow-up reminders: 1st reminder 48-72 hrs before ETD, 2nd reminder 24 hrs before ETD, final reminder post-departure to Operator+Senior with EOPD PIC.
+• On weekdays: priority must be in VRF by Ops before BOSS shares voyage plan. On weekends: BOSS updates VRF on behalf of operator.
+• If VRF mentions "Reporting and Monitoring", cross-check the operation type from Veson itinerary.
+• VRF port rotation: if reported destination and Veson itinerary match, BOSS team will update the VRF.
+[Source: PD-Ops Handbook, Essential Ops Actions, EO BOSS SOP, Athens Discussion Points]
+
+--- VESSEL ONBOARDING ---
+**Period (Owned) vessels — Full document set required:**
+1. Vessel Info Sheet (VIS) - latest version
+2. Initial Report
+3. SAT-C mailing address
+4. EPL Certificate (if fitted)
+5. Sea Trial Data
+6. ME Shop Trial Data
+7. International Anti-Fouling Certificate
+8. Hydrostatic Table
+9. Additional Aux Engine consumption (with M/E aux blowers on)
+10. Baltic Questionnaire
+11. Ship Particulars
+12. GA Plan
+13. Emission Data (YTD & missing ballast leg)
+→ After 2 reminders with no response, escalate to Operator.
+
+**Single TCT vessels — Reduced document set:**
+1. Baltic Questionnaire
+2. Ship Particulars
+3. VIS
+4. Initial Report
+5. Emission data (only if missing ballast leg)
+→ After 1 reminder with no response, do NOT chase further.
+→ Do NOT ask vessel for YTD emission data for CII rating.
+
+**Re-enrollment (within 3 months):**
+• Only request: latest VIS, Initial Report, and latest CP clause from Ops.
+
+**TCT Onboarding workflow:**
+• Always use VRF for appointment
+• TCTs default to CP Compliance ("traditional weather routing")
+• EO Operator must instruct Master (cc BOSS) to follow CP hierarchy
+• For CP Compliance TCTs, BOSS will request only essential docs; skip speed trials and full optimization setup
+• After voyage completion: BOSS auto-provides Voyage Completion Report + Emissions Report
+[Source: EO BOSS SOP, Onboarding Workflow TCT, BOSS Onboarding Template]
+
+--- PRE-DEPARTURE / VOYAGE PLANNING ---
+• Ops must submit VRF 72 hrs (min 48 hrs) before ETD.
+• Flag route concerns at least 24 hrs before departure.
+• BOSS sends preliminary voyage plan to vessel AND simulation summary to operators simultaneously.
+• Always compare optimum route with shortest route. Provide min 3 alternative routes in simulation summary.
+• In absence of VRF: provide weather report on vessel's intended route (or shortest navigable route) 12 hrs before departure. Note: detailed VP with speed/routing instructions will follow upon receiving VRF.
+• New vessels / post-DD: instruct at optimal CP for first 3 days of good weather data (BFT<5, SWH<2.5m) before switching to optimization.
+• No savings to be calculated if VRF is received after departure.
+• Do NOT run vessels at min RPM/Power with aux blowers unless checked in VRF.
+[Source: Essential Ops Actions, PD-Ops Handbook, EO BOSS SOP]
+
+--- VOYAGE PRIORITIES (explained) ---
+• Min Voyage Cost (MVC): Target speed instructions; no power-related instructions unless risk of missing cancelling date.
+• Earliest ETA (EETA): BOSS gives ME power instructions (max power at 95% NCR/EPL).
+• Min Bunker Cons (MBC): Power instructions allowed.
+• Target ETA (JITA): Power instructions allowed if arriving ahead of ETA. VP emails mention only Target ETA — do NOT put ETA from VP PDF in email body to avoid confusion.
+• CP Compliance: Conventional weather routing. EO Ops gives speed instructions to vessel; BOSS cc'd.
+• Reporting & Monitoring: No voyage cost/ETA changes shown in My Fleet.
+[Source: EO BOSS SOP, PD-Ops Handbook]
+
+--- DURING VOYAGE ---
+• Voyage plans updated every 5 days or when: significant weather changes, >5% variance between projected and reported, vessel deviates >30nm from recommended route, vessel XTE from EP >24nm in 24 hrs, windmill/project cargo (daily), vessels in heavy weather list (daily).
+• Vessel must follow RPM/SOG/Power instructions in BOSS email body.
+• Deviations: vessel must inform Ops and BOSS with reason.
+• Vessel to report via MIRROR reporting template daily.
+• Heavy weather cap applies to prevent excess fuel consumption in pursuit of target speed.
+[Source: EO BOSS SOP, Voyage Optimisation Notes for EO/TC Masters]
+
+--- BUFFER MATRIX (JITA / MVC with cancelling date) ---
+• Passage >10 days: 24 hrs buffer (MVC), 12 hrs buffer (Target ETA)
+• Passage 7–10 days: 12 hrs buffer (MVC), 6 hrs buffer (Target ETA)
+• Passage <7 days: 6 hrs buffer (MVC), 3 hrs buffer (Target ETA)
+• Historical SM applied proactively for passages >5 days.
+[Source: EO BOSS SOP #32]
+
+--- ROUTE SELECTION RULES ---
+• If vessel shares intended route and total voyage cost is within USD 2,500 or 0.5% of recommended route → give priority to Master's intended route.
+• Route change mid-voyage: change if new route saves ≥6 hrs of daily performance rate (MVC), allows arrival ≥1 hr earlier (EETA), saves ≥10 MT bunker (MBC), or saves ≥USD 1,500 bunker cost (Target ETA).
+• Do NOT recommend route east of Misool Island (no-go area).
+• Follow ASL route via Ombai & Selat Karimata for Capes/Baby Capes (laden & ballast), Panamax/Post-Panamax (laden), and windmill cargo. Avoid routing through Alor & Selat Gelasa.
+• Chinese flagged vessels: avoid Taiwan's Changhua Wind Farm Channel.
+• East coast Aus to Europe (SOA/NOA/Cape Horn): do NOT send route comparisons without checking BOSS Master Mariners + Capt Greg/Novonil. Do not route south of 42° South without approval.
+• Gulf of Guinea/West African Coast/Persian Gulf: use Master's intended route as per EO-CSO advice (Oldendorff tonnage).
+• No drifting in Indonesian waters without senior approval.
+• Operators cannot force transoceanic routes — BOSS may decline. Ops can request simulation, or approach Greg/Roy.
+• Ice: steer clear of areas with >5 icebergs per square degree.
+• No-Go areas: North of Misool, ATBA's (MARPOL MEPC.1-Circ.778), Spratly Islands dangerous ground.
+• Special areas (avoid for BOSS-recommended routes): South China Sea (unreliable depths), South of Sri Lanka (whale area), Greek Islands (whale area), SW of Kriti Island (whale area).
+[Source: BOSS EO Routing Guidelines, EO BOSS SOP]
+
+--- WEATHER LIMITS FOR VOYAGE PLANNING ---
+• Windmill/Project cargo: SWH ≤2.5m (beam), ≤4m (bow/stern), max roll angle 10°
+• Heavy Units/Steel Pipes/Coils: SWH ≤3m (beam), ≤5m (bow/stern)
+• Deck Cargo (Logs etc): SWH ≤4m (beam), ≤5m (bow/stern)
+• Capes/Baby Capes/Panamax/Post-Panamax (other cargo): SWH ≤5.5m (beam), ≤6m (bow/stern)
+• Handy/Supra (other cargo): SWH ≤5m (beam), ≤5m (bow/stern)
+• Breaching limits: discuss with Capt. Greg / Capt. Novonil. Significant breach for commercial reasons → Ops Director / Fleet approval.
+[Source: EO BOSS SOP #30, Windmill Routing Guidelines]
+
+--- HEAVY WEATHER & STORM AVOIDANCE ---
+• Daily list of vessels within 3 days of storm/heavy weather → provided to Capt Greg & Capt Roy.
+• Own tonnage: Marine Suptd, Tech Suptd, Fleet Manager also informed.
+• Storm avoidance CPAs (navigable semicircle): 100nm (Tropical Depression), 150nm (Tropical Storm), 250nm (Typhoon/Hurricane).
+• Storm avoidance CPAs (dangerous semicircle): 150nm (Tropical Depression), 200nm (Tropical Storm), 300nm (Typhoon/Hurricane).
+• Apply to storm forecasts published for next 3 days (JTWC/NOAA).
+• Drifting decisions: always involve Capt Greg / Capt Novonil.
+• Other HW route/speed deviations: involve Greg/Novonil if additional cost >USD 10,000. BOSS authorized <USD 10,000 without approval.
+• If no response from EO Routing desk within 8 hrs: BOSS may send updated advice if it cannot be deferred.
+• Vessels in heavy weather monitoring: review all MIRROR report comments until 1 day after release. Report any damage to EOPD immediately.
+• Fangcheng port calls: check Hainan Strait Passage requirements well in advance.
+[Source: EO BOSS SOP, Routing Guidelines]
+
+--- WINDMILL / PROJECT CARGO ROUTING ---
+• Do NOT optimize windmill/project cargo voyages — give route plan only.
+• No speed tests during deck cargo voyages.
+• Do not raise non-compliance with instructed C/P consumption alerts for deck cargo vessels in heavy weather.
+• Key concern: max roll angle 10°. Safe wave heights: ≤2.5m (beam), ≤4m (bow/stern). May change based on vessel behavior.
+• Prohibited passages: Torres Strait (ships from Singapore to Eastern Australia go North of New Guinea via Vitiaz Strait and Jomard Passage).
+• Route simulations: factor weather conditions, seasonal weather, route alternatives (trans-Pacific: compare GG, RL, North of Hawaii, South of Hawaii options).
+• Magellan Strait: always plan with open option for Patagonia channel.
+• China-Adelaide: compare East and West of Australia routes.
+• Never use past routes as precedent — each voyage planned individually.
+• Daily weather comparison for next 5-7 days vs forecast.
+• Significant deviations discussed with Master and EO Routing team.
+[Source: Windmill Routing Guidelines, EO BOSS SOP]
+
+--- TIME LOSS % ---
+**What it is:**
+• Percentage of extra time a voyage takes vs. expected time at warranted speed.
+• Reflects vessel performance only — NOT weather or sea margin.
+• Higher Time Loss% = higher fuel use + voyage cost.
+• Time Loss% = Excess Consumption% = Cost Variance%
+
+**Formula:**
+• T(Warranted) = expected voyage time at warranted speed
+• T(Actual) = voyage time at actual good-weather speed
+• Time Lost = T(Actual) − T(Warranted)
+• Time Loss% = Time Lost / T(Warranted)
+
+**Example:** Warranted 12kts, Actual 11.4kts, Distance 1000nm
+→ Warranted time: 83.3 hrs | Actual time: 87.7 hrs → Time Lost: 4.4 hrs → Time Loss%: 5.3%
+
+**Colour codes:**
+• <0%: Over-performing
+• 0–5%: Within warranties
+• 5–7%: Borderline
+• 7–10%: Under-performing
+• >10%: Heavily under-performing
+
+**Calculated at:** Summer draft (laden) / Normal ballast draft (~45% Summer draft).
+
+**Data points for SnC Report:** Good weather ≤BF4, SWH ≤2m, Current ≤1.5kts, Steaming ≥22hrs, min 3 data points.
+**Data points for My Fleet & weekly underperformance list:** ≤BF5, SWH ≤2.5m (normalized to BF4/2m for display), Current ≤1.5kts, Steaming ≥22hrs, min 3 data points (can use prior voyage if insufficient).
+
+**Why NOT show in hours?** Vessel under optimization is not operated at least-cost-per-mile warranted speed, so converting to hours is misleading. Also calculated on normalized draft, not actual voyage draft.
+[Source: Time Loss Methodology, EOV Time Loss Methodology]
+
+--- POST-VOYAGE ---
+• C/P Compliance & Optimized Voyage Performance Reports: sent to Ops within 3 days of EOSP.
+• All-weather reports: on specific request or within 3 days.
+• Interim Performance Report: within 1-2 days of request.
+• Emission reports (EEOI / EU ETS / FuelEU): approved internally and notified to Ops within 3 days of voyage completion.
+• If savings <-3%: send to EOPD PIC first with proper remarks before sending to Ops.
+• Yearly & Quarterly Saving Reports: to Performance Desk within 2 weeks.
+• Monthly bunker stem list: to Dagmara (cc PD) in first week of each month.
+• Use actual route followed by vessel for benchmarking savings.
+• Emissions report reminders must be noted in Remarks of Emissions dashboard.
+[Source: EO BOSS SOP, PD-Ops Handbook]
+
+--- VESON / IMOS ---
+• Veson form posting is an EO internal requirement. Operations are responsible — not EOPD or BOSS.
+• Update Veson itinerary as soon as possible.
+• Reject/delete/update reports promptly as requested by BOSS.
+• Monitor IMOS Post Status Dashboard for pending forms.
+• Always include vessel name AND voyage number in subject line for IMOS queries.
+• Escalation for no response: 2 reminders to Ops → escalate to Senior Ops → 2 more reminders → Ops Director (discuss with EOPD Lisa/Bhaveen first).
+• No escalation needed if Ops gave valid reason (e.g., TBN voyage).
+• Escalation emails to senior stakeholders: share draft with EOPD for alignment before sending.
+• Weekend reminders: avoid for non-critical queries.
+[Source: EO BOSS SOP, Athens Discussion Points]
+
+--- ALERTS & COMPLIANCE ---
+**Speed/Consumption compliance:**
+• Non-compliance with CP consumption (+/-5%) in waves ≤4m SWH → alert to Ops BU.
+• If SWH >4m and >+5% deviation → internal alert to BOSS + EOPD.
+• No compliance alerts for deck cargo vessels in heavy weather.
+• Speed target: alert if vessel misses target speed ±1kt for 3 consecutive reports, or ±2.5kt cumulative over 3 consecutive days.
+• Power alerts: if vessel fails target max power -5% or min power +10% (basis first sea report ≥23hrs), notify EOPD.
+
+**My Fleet remarks required when:**
+1. Voyage cost increases >twice market value or >USD 25K (whichever is higher) — speed optimized.
+2. Voyage cost increases >USD 50K — speed optimized.
+3. ETA changes >24 hrs — speed optimized.
+4. Underperformance alert raised/under review.
+
+**ETA alerts to Operator:**
+• Arrival within 3 days: ETA delay ≥6 hrs from last update.
+• Arrival 3–7 days: ETA delay ≥12 hrs from last update.
+• Arrival >7 days: ETA delay ≥1 day from last update.
+• Cumulative delay ≥24 hrs from initial voyage plan.
+
+**AIS alerts:**
+• Vessel off track >30nm: check noon report, send query if no remarks.
+• Slowdown <5kts (AIS): alert Ops first. Only if >30 mins. Not for congested waters/TSS/straits.
+• Vessel entering buffer zone of INL/JWC/HRA (25nm): alert Ops + EOPD routing & BU PICs.
+• Russia calls (excluded sanctions-list ports): alert Operator BU ID.
+
+**Bunker/ROB alerts:**
+• Non-SECA: alert if <5 days at full CP consumption. Escalate to EOPD Fleet PIC if no Ops response.
+• ECA fuel: alert if <3 days at full CP consumption.
+• Always inform Ops first for review before sending low-bunker plan.
+
+**Weather/current alerts (CP compliance or >10% time loss vessels):**
+• Only send after recurring issue: ≥2BF & 1m SWH for 3 consecutive days (weather), or 5 consecutive days (currents).
+• Not for single-day variances.
+
+**Owned vessels:** non-essential alerts go to EOPD PICs first for confirmation.
+[Source: EO BOSS SOP Alerts Section]
+
+--- EU ETS MANUAL REPORT (BOSS) ---
+**Steps:**
+1. Login: https://bossv2.bwesglobal.com/vast/user_login → Click "Login with Oldendorff SSO"
+2. Click "Emission Reports" tab
+3. Click "+Manual" button
+4. Fill in mandatory fields (*): Ship name, voyage number, charterer name, biofuel emission factor (if applicable), start/end ports, port activity, voyage dates, fuel consumption (at sea + in port), carbon price per MT.
+5. IMO number auto-populates from ship name.
+6. Total CO2 and EU ETS emissions calculate automatically.
+7. To add voyage legs: click "Add Leg".
+8. Click "Submit" to finalize.
+9. Access report: search vessel → find report labelled "EU ETS(M)" (M = manual) — editable if corrections needed.
+[Source: EU ETS Manual Report Steps]
+
+--- LOW LOAD / AUX BLOWER OPERATIONS ---
+**Background:**
+• Low load needed due to high bunker prices and demand for slow steaming.
+• Below ~35–45% MCR: turbocharger insufficient → Aux blowers auto-engage.
+• Without blowers at low load: poor combustion, smoke, engine damage.
+
+**Hidden costs of low load:**
+• Aux blowers: +0.3–0.5 MT/day AE fuel.
+• Aux boiler firing (LSMGO): +1.0–1.5 MT/day.
+• Soot blowing: 1–3× daily, 30–60 mins each cycle (fuel spike).
+• Engine room must be continuously manned (no UMS) — fatigue risk.
+• Freshwater production may stop on long voyages.
+
+**Default minimum operating limits (PD defaults):**
+• Without Aux Blowers: 35% MCR (ME Load)
+• With Aux Blowers: 25% MCR (ME Load)
+
+**VRF: Aux blower option:**
+• If vessel CAN sail at low RPM with aux blowers cut in → select in VRF.
+• If vessel MUST run with aux blowers → Ops instruct vessel upon BOSS request.
+• Fleet vessels: Ops must get SI (Superintendent) approval.
+
+**Data requirements for meaningful low-load simulation:**
+• Min 3 fair-weather noon report data points.
+• Completed VIS with realistic min/max operating limits.
+• Simulations without these are guesswork.
+
+**Vessel challenging instructions:**
+• Matter taken up with vessel/owners by Operations.
+• Final agreed limits (with/without blowers) communicated to BOSS with PD in copy.
+[Source: PD Operational Guidance 01/2026, Essential Ops Actions]
+
+--- BELOW THE WATERLINE (HULL DATABASE) ---
+• Platform: Performance Desk hull event and report database.
+• Purpose: Centralized tracking of hull events, inspection and cleaning reports.
+• Data sources: Noon report data + third-party insights from BOSS/Jotun.
+• Access: Via Performance Dashbox & Operations apps. Use Microsoft Edge (recommended) or iPhone.
+• Refresh rate: Hourly.
+• Contact for incorrectly reported events: BOSS via "Email BOSS" button.
+• Contact for questions/feedback: performancedesk@oldendorff.com.
+
+**Vessel View:** Select vessel from home screen. Shows specs, lifecycle event tiles, performance indicator (time loss), Jotun risk status, map view, event list with linked reports.
+
+**Fleet View:** Shows all events fleetwide. Filter by size class, event status, vessel, date range, vessel status (prior/after BOSS onboarding). Risk analysis card flags overdue maintenance.
+
+**Uploading reports:**
+• Click "Report Upload" in Fleet View.
+• "Voyage Reference" and "Operation Date" must match dashboard entries.
+• If no report received (e.g. owner's cleaning), form can be submitted without attachment.
+• Reports appear after next hourly refresh.
+[Source: Below The Waterline Quick Guide]
+
+--- VESON COMPARATOR ---
+• Purpose: Compare speed & consumption across vessels in Veson fleet.
+• Filters: shipbuilder, standard design, ME MCR, and more.
+• Plots: Laden and Ballast S&C line plots. Combine or separate laden/ballast.
+• Quick-view cards: average consumption at 12kts (Laden) and 13kts (Ballast).
+• SnC Table: detailed S&C by vessel. Static vessel info (IHS database) alongside.
+• Data download: hover table → 3-dot menu → Export Data.
+• Data refresh: monthly (Veson SNC data + IHS data).
+[Source: Veson Comparator User Guide]
+
+--- COMMUNICATION RESPONSE TIMES ---
+• Messages from Ops – Routine: 12 hrs | New voyage simulation / HW case: 6 hrs | Re-simulation / comparison: 3 hrs | Urgent: 3 hrs
+• Messages from Vessel – Routine: 12 hrs | New voyage simulation: 6 hrs | Urgent: 3 hrs
+• Messages from EOPD – Routine: 12 hrs | Urgent: 3 hrs
+[Source: EO BOSS SOP #113]
+
+--- ESCALATION MATRIX ---
+1. PD-PIC (First contact for any doubt, priority conflict, Ops vs vessel vs BOSS issues)
+2. Senior Routing Specialist (heavy weather, route diversions, project/windmill cargo)
+3. Vessel Performance Manager (underperformance, speed & consumption disputes, claims-related tech explanations)
+• Golden rule: when unsure who to contact → contact PD-PIC first.
+[Source: PD-Ops Handbook]
+
+--- SPEED TESTS ---
+**Owned vessels — conditions for conducting speed tests:**
+• Good weather: BFT ≤4, SWH ≤2.0m, currents ±0.5kts, open sea.
+• Format: 4-hourly unidirectional (Capes & Handy-Supra) or 3-hourly ITTC basis (Panamax & Baby Capes).
+• NOT allowed when: long port stay >15 days, CP Compliance/EETA/tight JITA/Min Bunker/tight Laycan/Reporting & Monitoring priority, deck cargo, TC-out, <50nm from island, depth <100m, known technical issues, near TSS/fishing/congested waters, within first laden + second ballast leg post-docking.
+• Approvals needed: BOSS gets Operator approval; EOPD gets FM + Suptd approval. Then BOSS contacts vessel.
+
+**Period TC vessels:** speed test on request only. Alternative (min/max) C/P settings for 2 days each. If single C/P, use alternate power setting.
+[Source: EO BOSS SOP #92, #3]
+
+--- VESSEL MODEL UPDATES ---
+• Auto model updated if vessel is in port AND variance in A or B >5% OR existing model >1 month old.
+• At sea with correction factor applied: update if variance >5% + 3 valid good-weather data points received.
+• At sea without correction factor: update if variance >5%.
+• Notify EOPD when vessel shifts from sister/similar vessel model to calibrated vessel model.
+[Source: EO BOSS SOP #116, #124]
+
+--- GOOD WEATHER CLAUSE (GWC) INTERPRETATION ---
+**Standard good weather conditions:** BFT ≤4, Douglas Sea State ≤3 (SWH ≤2m).
+
+**Clause types and impact:**
+• Actual/Good clause: Currents factored in as net daily factor. Evaluation: majority of day. Extrapolation of good weather to entire voyage allowed. Speed tolerance ±0.5kts, Fuel ±5%.
+• Bad clause: 24 consecutive hours of good weather required. No extrapolation to entire voyage. Much lower claim value.
+
+**Key message:** Choice of GWC clause dramatically affects claim value. A "good clause" can yield ~USD 112K vs a "bad clause" at USD 0 for the same voyage performance.
+[Source: MV Graceous Charter Party Clauses vs Performance Report]
+
+=== END KNOWLEDGE BASE ===
+
+IMPORTANT: After answering, always invite follow-up questions naturally.
+`;
+
+let conversationHistory = [];
+let isLoading = false;
+
+// ── NETLIFY IDENTITY AUTH ──
+function showLoginScreen() {
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('app-content').style.display = 'none';
+}
+
+function showApp() {
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app-content').style.display = 'flex';
+  if (!getApiKey()) showApiKeyModal();
+}
+
+function updateUserUI(user) {
+  if (user) {
+    const name = user.user_metadata?.full_name || user.email;
+    document.getElementById('user-name').textContent = name;
+    document.getElementById('user-avatar').textContent = name.charAt(0).toUpperCase();
+  }
+}
+
+window.addEventListener('load', () => {
+  const netlifyIdentity = window.netlifyIdentity;
+
+  netlifyIdentity.on('init', user => {
+    if (user) {
+      updateUserUI(user);
+      showApp();
+    } else {
+      showLoginScreen();
+    }
+  });
+
+  netlifyIdentity.on('login', user => {
+    updateUserUI(user);
+    netlifyIdentity.close();
+    showApp();
+  });
+
+  netlifyIdentity.on('logout', () => {
+    showLoginScreen();
+  });
+
+  netlifyIdentity.init();
+
+  // Login button
+  document.getElementById('login-btn').addEventListener('click', () => {
+    netlifyIdentity.open('login');
+  });
+
+  // Logout button
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    netlifyIdentity.logout();
+  });
+});
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    sendMessage();
+  }
+}
+
+function sendQuick(text) {
+  document.getElementById('user-input').value = text;
+  sendMessage();
+}
+
+function addMessage(role, html) {
+  const chat = document.getElementById('chat-messages');
+  const row = document.createElement('div');
+  row.className = `msg-row ${role}`;
+
+  const avatar = document.createElement('div');
+  avatar.className = `msg-avatar ${role}`;
+  avatar.textContent = role === 'bot' ? '🧞' : 'YOU';
+
+  const bubble = document.createElement('div');
+  bubble.className = `msg-bubble ${role}`;
+  bubble.innerHTML = html;
+
+  row.appendChild(avatar);
+  row.appendChild(bubble);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+  return bubble;
+}
+
+function showTyping() {
+  const chat = document.getElementById('chat-messages');
+  const row = document.createElement('div');
+  row.className = 'msg-row bot';
+  row.id = 'typing-row';
+
+  const avatar = document.createElement('div');
+  avatar.className = 'msg-avatar bot';
+  avatar.textContent = '🧞';
+
+  const indicator = document.createElement('div');
+  indicator.className = 'typing-indicator';
+  indicator.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+
+  row.appendChild(avatar);
+  row.appendChild(indicator);
+  chat.appendChild(row);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function removeTyping() {
+  const row = document.getElementById('typing-row');
+  if (row) row.remove();
+}
+
+function formatResponse(text) {
+  // Extract doc source tag
+  let docRef = '';
+  const sourceMatch = text.match(/\[Source: ([^\]]+)\]/g);
+  if (sourceMatch) {
+    docRef = `<br><span class="doc-ref">${sourceMatch.map(s => s.replace(/[\[\]]/g, '').replace('Source: ', '')).join(', ')}</span>`;
+    text = text.replace(/\[Source: [^\]]+\]/g, '');
+  }
+
+  // Convert **text** to bold
+  text = text.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
+  // Convert headers (lines ending with :)
+  text = text.replace(/^### (.+)$/gm, '<h4>$1</h4>');
+  text = text.replace(/^## (.+)$/gm, '<h4>$1</h4>');
+  text = text.replace(/^# (.+)$/gm, '<h4>$1</h4>');
+
+  // Convert bullet points
+  const lines = text.split('\n');
+  let html = '';
+  let inList = false;
+
+  for (let line of lines) {
+    line = line.trim();
+    if (!line) {
+      if (inList) { html += '</ul>'; inList = false; }
+      continue;
+    }
+    if (line.startsWith('• ') || line.startsWith('- ') || line.startsWith('* ')) {
+      if (!inList) { html += '<ul>'; inList = true; }
+      html += `<li>${line.substring(2)}</li>`;
+    } else if (line.startsWith('<h4>') || line.startsWith('<strong>')) {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${line}</p>`;
+    } else {
+      if (inList) { html += '</ul>'; inList = false; }
+      html += `<p>${line}</p>`;
+    }
+  }
+  if (inList) html += '</ul>';
+
+  return html + docRef;
+}
+
+function getApiKey() {
+  // First check if hardcoded, then check localStorage
+  const hardcoded = 'YOUR_API_KEY_HERE';
+  if (hardcoded && hardcoded !== 'YOUR_API_KEY_HERE') return hardcoded;
+  return localStorage.getItem('pd_genie_api_key') || '';
+}
+
+function showApiKeyModal() {
+  document.getElementById('api-modal').style.display = 'flex';
+  document.getElementById('api-key-input').focus();
+}
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    document.getElementById('api-key-error').style.display = 'block';
+    return;
+  }
+  localStorage.setItem('pd_genie_api_key', key);
+  document.getElementById('api-modal').style.display = 'none';
+  document.getElementById('api-key-error').style.display = 'none';
+  addMessage('bot', '<p>✅ API key saved! You\'re all set — ask me anything about BOSS & Performance Desk.</p>');
+}
+
+async function sendMessage() {
+  const apiKey = getApiKey();
+  if (!apiKey) {
+    showApiKeyModal();
+    return;
+  }
+
+  if (isLoading) return;
+  const input = document.getElementById('user-input');
+  const userText = input.value.trim();
+  if (!userText) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+  isLoading = true;
+
+  addMessage('user', `<p>${userText.replace(/</g, '&lt;')}</p>`);
+  conversationHistory.push({ role: 'user', content: userText });
+  showTyping();
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: KNOWLEDGE_BASE,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+    removeTyping();
+
+    if (data.error) {
+      if (data.error.type === 'authentication_error') {
+        localStorage.removeItem('pd_genie_api_key');
+        addMessage('bot', '<p>⚠️ Invalid API key. Please re-enter your key.</p>');
+        showApiKeyModal();
+      } else {
+        addMessage('bot', `<p>⚠️ Error: ${data.error.message}</p>`);
+      }
+    } else {
+      const replyText = data.content?.[0]?.text || "Sorry, I couldn't generate a response.";
+      conversationHistory.push({ role: 'assistant', content: replyText });
+      addMessage('bot', formatResponse(replyText));
+    }
+
+  } catch (err) {
+    removeTyping();
+    addMessage('bot', '<p>⚠️ Connection error. Please check your network and try again.</p>');
+    console.error('API error:', err);
+  }
+
+  isLoading = false;
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('user-input').focus();
+}
+</script>
+</body>
+</html>
